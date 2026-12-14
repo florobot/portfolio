@@ -1,0 +1,2 @@
+.model LAB_PMOS VDMOS(pchan Vto=-1.5 Kp=8 Rd=30m Rs=20m Cgs=250p Cgdmin=20p Cgdmax=100p Cjo=80p Is=1n)
+.model LAB_NMOS VDMOS(Vto=1.5 Kp=10 Rd=20m Rs=20m Cgs=250p Cgdmin=20p Cgdmax=100p Cjo=80p Is=1n)

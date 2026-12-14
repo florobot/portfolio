@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="242" viewBox="0 0 750 242" role="img">
+  <title>RC low-pass with a parallel probe load</title>
+  <desc>The input drives a 100 kilohm resistor in series. A one nanofarad capacitor, the probe resistor and the probe capacitor connect from the output node to ground.</desc>
+  <rect width="750" height="242" rx="12" fill="#f7f9fc"/>
+  <rect x="445" y="19" width="281" height="184" rx="10" fill="#e1ecf7"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#14263c" font-size="15">
+    <text x="45" y="65">Input</text>
+    <text x="201" y="65" text-anchor="middle">100 kΩ</text>
+    <text x="343" y="65" text-anchor="middle">Output</text>
+    <text x="322" y="135" text-anchor="end">1 nF</text>
+    <text x="577" y="44" text-anchor="middle" font-weight="600">Probe input model</text>
+    <text x="514" y="112" text-anchor="end">R_probe</text>
+    <text x="674" y="137">C_probe</text>
+  </g>
+  <g fill="none" stroke="#253a54" stroke-linejoin="round" stroke-width="2.5">
+    <path d="M48 81 H153 M249 81 H670 M343 81 V123 M330 123 H356 M330 136 H356 M343 136 V182 H670 M655 81 V123 M642 123 H668 M642 136 H668 M655 136 V182 M534 81 V107 M534 155 V182"/>
+    <rect x="153" y="72" width="96" height="18" rx="1"/>
+    <rect x="525" y="107" width="18" height="48" rx="1"/>
+    <path d="M343 182 V197 M331 197 H355 M335 203 H351 M340 209 H346"/>
+  </g>
+  <g fill="#253a54">
+    <circle cx="48" cy="81" r="3.5"/>
+    <circle cx="343" cy="81" r="4"/>
+    <circle cx="534" cy="81" r="4"/>
+    <circle cx="655" cy="81" r="4"/>
+    <circle cx="534" cy="182" r="4"/>
+    <circle cx="655" cy="182" r="4"/>
+  </g>
+</svg>

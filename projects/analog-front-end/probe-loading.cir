@@ -1,0 +1,19 @@
+* RC probe-loading model with three independent, ideal 1 V AC sources.
+Vref input0 0 AC 1
+Rref input0 unloaded 100k
+Cref unloaded 0 1n
+Vone input1 0 AC 1
+Rone input1 probe1x 100k
+Cone probe1x 0 1n
+Rp1 probe1x 0 1Meg
+Cp1 probe1x 0 100p
+Vten input10 0 AC 1
+Rten input10 probe10x 100k
+Cten probe10x 0 1n
+Rp10 probe10x 0 10Meg
+Cp10 probe10x 0 12p
+.ac dec 100 10 100k
+.meas ac Unloaded1k FIND mag(V(unloaded)) AT=1k
+.meas ac Probe1x1k FIND mag(V(probe1x)) AT=1k
+.meas ac Probe10x1k FIND mag(V(probe10x)) AT=1k
+.end

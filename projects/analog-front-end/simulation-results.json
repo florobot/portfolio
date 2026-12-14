@@ -1,0 +1,23 @@
+{
+  "simulator": "LTspice 24.1.8 for Windows",
+  "recorded_date": "2026-11-16",
+  "input_hash_normalization": "UTF-8 source bytes with CRLF normalized to LF",
+  "input_sha256": {
+    "probe-loading.cir": "178338b5f2984e132a4ae15f757fa862c2d24c05b89f5f9868623738041b4e13"
+  },
+  "measurements": {
+    "unloaded_1khz_v_per_v": 0.846733015964371,
+    "1x_probe_1khz_v_per_v": 0.7697572872407361,
+    "10x_probe_1khz_v_per_v": 0.8378795715144668
+  },
+  "log_measurements": {
+    "unloaded1k": "unloaded_1khz_v_per_v",
+    "probe1x1k": "1x_probe_1khz_v_per_v",
+    "probe10x1k": "10x_probe_1khz_v_per_v"
+  },
+  "log_gain_db": {
+    "unloaded1k": -1.44507011621,
+    "probe1x1k": -2.27292381937,
+    "probe10x1k": -1.53636796117
+  }
+}

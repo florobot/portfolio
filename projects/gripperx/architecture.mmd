@@ -1,0 +1,50 @@
+---
+config:
+  theme: base
+  look: classic
+  htmlLabels: false
+  flowchart:
+    curve: basis
+    nodeSpacing: 28
+    rankSpacing: 36
+    wrappingWidth: 300
+    minNodeWidth: 220
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 17px
+    lineColor: "#64748b"
+    edgeLabelBackground: "#ffffff"
+    primaryTextColor: "#1e293b"
+---
+flowchart TB
+    accTitle: GripperX runtime architecture
+    accDescr: External targets reach the ROS 2 stack on a Raspberry Pi. The Pi controls the ESP32 drivetrain, steering servos and arm through separate interfaces; LiDAR and encoders provide feedback.
+    detector["Aerial detection<br/>Collection targets"]
+    lidar["LD06 LiDAR<br/>Filtered 2D scans"]
+    subgraph pi["Raspberry Pi 5 · Ubuntu 24.04 · ROS 2 Jazzy"]
+        gateway["Goal gateway<br/>Validation + local arming"]
+        nav["Nav2 + localization<br/>Planning + pose estimation"]
+        base["Swerve control<br/>ros2_control + hardware interface"]
+        arm["Arm action server<br/>PickPlastic · calibrated poses"]
+        gateway -->|"Navigation goal"| nav
+        nav -->|"Velocity via command mux"| base
+        gateway -->|"Pickup after navigation"| arm
+    end
+    esp["ESP32-S3 · micro-ROS<br/>Motor control + encoder sampling"]
+    steering["Steering servo bus<br/>4 steering servos"]
+    servos["Arm servo bus<br/>Feetech arm + gripper"]
+    drive["2 × MDD10A drivers<br/>4 DC motors + encoders"]
+
+    detector -->|"WebSocket · rosbridge + transport"| gateway
+    lidar --> nav
+    base <-->|"USB serial · commands / feedback"| esp
+    base <-->|"Targets / measured angles"| steering
+    arm --> servos
+    esp <-->|"PWM + direction / encoder pulses"| drive
+    classDef host fill:#eef2ff,stroke:#818cf8,color:#1e293b
+    classDef hardware fill:#e6f5f3,stroke:#158a82,color:#163a38
+    classDef external fill:#f3f4f6,stroke:#94a3b8,color:#334155
+    class gateway,nav,base,arm host
+    class esp,steering,servos,drive,lidar hardware
+    class detector external
+    style pi fill:#fafbff,stroke:#c7d2fe,color:#1e293b

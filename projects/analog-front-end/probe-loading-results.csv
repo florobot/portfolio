@@ -1,0 +1,4 @@
+case,dc_gain_v_per_v,pole_hz,gain_at_1khz_v_per_v
+unloaded,1.000000,1591.549,0.846733
+1x_probe,0.909091,1591.549,0.769757
+10x_probe,0.990099,1588.404,0.837880

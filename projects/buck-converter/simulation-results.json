@@ -1,0 +1,32 @@
+{
+  "simulator": "LTspice 24.1.8 for Windows",
+  "recorded_date": "2026-11-16",
+  "input_hash_normalization": "UTF-8 source bytes with CRLF normalized to LF",
+  "input_sha256": {
+    "buck-deadtime.cir": "9314fcfe0d635b1f9bd60db3134a75f65c14b502e2afcbfe5be2da8fd7d1a760",
+    "buck-fets.lib": "0b0aa192e13c622e221717f4dcc9f20703e80f842d3ce1d7a55281d42d0f7ab9"
+  },
+  "measurements": {
+    "maximum_gate_min_v": 0.00779040483758,
+    "rising_deadtime_s": 1.99045061273e-08,
+    "falling_deadtime_s": 4.04868246104e-08
+  },
+  "log_measurements": {
+    "max_gemeinsam": "maximum_gate_min_v",
+    "totzeit_pwm_steigend": "rising_deadtime_s",
+    "totzeit_pwm_fallend": "falling_deadtime_s"
+  },
+  "crossings_s": {
+    "rising": {
+      "off": 2.10472035916e-05,
+      "on": 2.10671080978e-05
+    },
+    "falling": {
+      "off": 3.10478644585e-05,
+      "on": 3.10883512831e-05
+    }
+  },
+  "trace_sha256": "bdccab6adc7360bc10deaf82f1b7b576000e40a29718c1abf568155fbba396c6",
+  "trace_note": "Windowed binary transient extract; time is float64, voltages float32. Gate drives are PMOS V(source,gate) and NMOS V(gate,source).",
+  "timing_threshold_v": 1.5
+}

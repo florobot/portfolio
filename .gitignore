@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.DS_Store
+Thumbs.db
+/private/
+*.zip
+*.raw
+*.log
+*.op.raw
+*.net
+*.op

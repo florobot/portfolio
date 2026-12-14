@@ -1,0 +1,44 @@
+[← Portfolio](README.md)
+
+# Reproduce the results
+
+The Python studies run on **Python 3.13** using the standard library. LTspice is required for fresh circuit simulations. The reference circuit runs use **LTspice 24.1.8 for Windows**.
+
+## Check the repository
+
+From the repository root, run
+
+```sh
+python tools/verify.py
+```
+
+The check runs both experiment scripts in a temporary directory, compares their output with the reference CSVs, tests known analytical and noiseless cases, checks the recorded circuit-input hashes, follows local Markdown links, and validates the SVG image files. A failure returns a nonzero exit code.
+
+The GitHub Actions workflow runs the same command on Python 3.13 after pushes and pull requests. [Workflow](.github/workflows/verify.yml)
+
+## Rerun the circuit simulations
+
+With LTspice installed, supply the path to its executable. On Windows PowerShell, for example,
+
+```powershell
+python tools/verify.py --ltspice "C:\Program Files\ADI\LTspice\LTspice.exe"
+```
+
+Replace the example path with your installed location. The verifier runs copies of both circuit decks in a temporary directory, parses the measurement logs, and compares them with the recorded results. The source decks and waveform figures are available on the [buck-converter](projects/buck-converter/README.md) and [probe-loading](projects/analog-front-end/README.md) pages.
+
+## Regenerate the figures
+
+Figure generation uses Matplotlib. Install the optional plotting dependency, then run
+
+```sh
+python -m pip install -r tools/requirements-figures.txt
+python tools/plot_results.py
+```
+
+The script rebuilds the scientific plots from the reference CSVs and the analytical probe model. The buck waveform CSV is a windowed extract of the LTspice transient result. [Plotting script](tools/plot_results.py)
+
+## Result provenance
+
+GripperX is an architecture case study with historical team bench results. Its claims are based on the team's development records. The two circuit projects include input hashes and simulation measurements. The radar results use generated signals and a fixed random seed.
+
+Codex assisted with portfolio writing, the circuit and radar study scripts, and verification. Individual project pages state the origin and scope of their results.
