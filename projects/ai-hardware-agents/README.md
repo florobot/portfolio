@@ -1,4 +1,4 @@
-# AI agent network for hardware design: from specification to fab-ready PCB
+# AI agent network for hardware design: AI-assisted PCB design and verification
 
 **October – December 2026 · personal project · Claude Code, LTspice, KiCad 10, Python**
 
@@ -24,7 +24,7 @@ My question was not "can an LLM draw a schematic?" but **"how do you make AI-gen
   - PCB layout designer, independent reviewer, manufacturing & cost, technical writer.
   - At most two roles run in parallel, and each works in its own fresh context.
 - **Gated product flow G0–G8:** requirements → architecture → part selection → frozen design → simulation → schematic → layout → fabrication data → bring-up plan. Each hand-off is a written contract that lists inputs, acceptance criteria, and open items.
-- **Single source of truth:** one `design.json` per board generates the LTspice netlist, the KiCad schematic, and the PCB. This rules out drift between the simulated circuit and the drawn one by construction.
+- **Single source of truth:** one `design.json` per board generates the LTspice netlist, the KiCad schematic, and the PCB. Parity checks then confirm that the simulated circuit and the drawn one match.
 - **Evidence discipline:**
   - Every claim carries its evidence type.
   - ERC/DRC passes are never treated as proof of function.
@@ -46,19 +46,19 @@ My question was not "can an LLM draw a schematic?" but **"how do you make AI-gen
 | `jlc_fab.py` | KiCad BOM/position files → JLCPCB BOM/CPL with a consistency check |
 | `bringup_eval.py` | evaluates bring-up measurements against pre-declared limits and against simulation (PASS / FAIL / UNDECIDED) |
 
-## Case 1 · PILOT-01: 5 V → 3.3 V / 300 mA regulator, full flow G0–G8
+## Case 1 · PILOT-01: 5 V → 3.3 V / 300 mA regulator, G0–G7 completed for the bare PCB (assembly items open), G8 bring-up planned
 
 <img src="img/pilot-01-pcb.png" width="420" alt="PILOT-01 PCB render, 40 x 30 mm">
 
-- **Simulation:** three LTspice iterations until 12/12 acceptance checks passed.
+- **Simulation:** three LTspice iterations until the Rev C run passed all checks declared for the main electrical case ([case study](../pilot-01/README.md)).
   - Rev A failed soft-start.
-  - Rev B overshot the 100 mV load-step limit by 0.2 mV.
+  - Rev B's simulated load-step dip exceeded the 100 mV limit by 0.227 mV.
   - Rev C added an output capacitor and passed.
-- **Independent review:** 0 blockers, 4 major and 14 minor findings, all resolved and re-verified.
+- **Independent review:** 0 blockers, 4 major and 14 minor findings; the responses and remaining open items are documented.
 - **Thermal model:**
-  - The calibrated model showed that the original **30 × 20 mm board misses the junction-temperature limit** (T_J 99–124 °C).
+  - The calibrated model showed that the original **30 × 20 mm board misses the junction-temperature limit** (T_J up to 123.9 °C; 87.2–123.9 °C across all 12 scenarios).
   - I chose the fix, a 40 × 30 mm board, from options the system quantified.
-  - Result: T_J 84–96 °C across 12 scenarios (*simulated*).
+  - Result: T_J 83.8–96.0 °C across 12 scenarios (*simulated*).
 - **Outputs:**
   - KiCad 10: ERC 0/0, DRC 0 violations / 0 unconnected, schematic–layout parity 0.
   - Gerber X2 and Excellon files, checked by the independent parser.
@@ -93,7 +93,7 @@ My question was not "can an LLM draw a schematic?" but **"how do you make AI-gen
 
 <img src="img/audio-link-tx-oscillator-ltspice.png" width="760" alt="LTspice schematic of the SAW-stabilized Butler oscillator and output stage (German annotations)">
 
-## Case 3 · USB-3V3: test run of the agent network, with measured efficiency
+## Case 3 · USB-3V3: workflow pilot with session-log metrics
 
 <img src="img/usb-3v3-pcb.png" width="420" alt="USB-C to 3.3 V module PCB">
 
@@ -102,21 +102,21 @@ My question was not "can an LLM draw a schematic?" but **"how do you make AI-gen
   - Schematic: ERC 0/0, parity 17/17.
   - Layout: 35 × 25 mm, DRC 0 errors.
   - Cost table for 5/10/100 units.
-  - A 15-page teaching script with 21 worked problems.
+  - A 15-page design tutorial with 21 worked problems.
 - **Honest limits:**
   - The vendor SPICE model download was blocked, so a proxy model was simulated and the stability check stays `BLOCKED`.
   - Live prices could not be fetched.
 
-## Measured effect of the workflow changes
+## Session-log metrics: RF project vs. USB-3V3 run
 
 I instrumented the system with scripts that parse the session logs. The table compares the large RF project (before the efficiency rules) with the USB-3V3 run (after). The projects differ greatly in size, so this is **not a controlled A/B test**.
 
 | Metric | Before | After |
 |---|---|---|
-| Context per response (median tokens) | 339k – 710k | **137k** |
+| Context per response (median tokens) | 339k – 710k (daily medians) | **137k** (median over the whole run) |
 | Tool-error rate | 7 % | **3.7 %** |
 | Specialist roles actually used | few (6 calls) | **all 9** (25 starts) |
-| CPU time lost to aborted simulations | 14.5 h | ≈ 4 % of runs incomplete |
+| Incomplete simulation runs | 13 of 928 | 2 of 46 |
 
 **Still weak:** the coordinator's context (242k) is above the 150k target, and the roles rarely batch tool calls.
 
@@ -132,7 +132,7 @@ I instrumented the system with scripts that parse the session logs. The table co
 - **Verification beats generation.** The agents produce plausible circuits quickly. The value is in independent checks: netlist parity, a calibrated thermal model, and a second simulation method when two methods disagree.
 - **Simulator defaults can be silent failure modes**, as the LTspice inductor parasitic showed.
 - **Write the acceptance limits before the result exists.** Otherwise both people and models move the goalposts.
-- **Context is the dominant cost of agent systems.** Splitting work into fresh, role-scoped contexts cut per-response context by roughly 60–80 %.
+- **Context was the dominant cost in these projects.** The USB-3V3 run used a median of 137k context tokens per response, versus 339k–710k in the RF project; project size and workflow both differed, so this is an observation, not an isolated effect.
 
 ## Next step
 Build PILOT-01 or USB-3V3 at JLCPCB and close gate G8 with real measurements. That would give the first measured evidence for the whole flow.

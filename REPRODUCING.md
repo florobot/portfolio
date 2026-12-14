@@ -12,7 +12,7 @@ From the repository root, run
 python tools/verify.py
 ```
 
-The check runs both experiment scripts in a temporary directory, compares their output with the reference CSVs, tests known analytical and noiseless cases, checks the recorded circuit-input hashes, follows local Markdown links, and validates the SVG image files. A failure returns a nonzero exit code.
+The check runs both experiment scripts in a temporary directory, compares their output with the reference CSVs, tests known analytical and noiseless cases, checks the recorded circuit-input hashes, checks that relative Markdown file links resolve, and validates the SVG image files. A failure returns a nonzero exit code.
 
 The GitHub Actions workflow runs the same command on Python 3.13 after pushes and pull requests. [Workflow](.github/workflows/verify.yml)
 

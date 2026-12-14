@@ -16,9 +16,9 @@ This study examines how cross-coupled logic creates a break-before-make interval
 | Gate propagation-delay parameter | 9 ns |
 | Gate-drive threshold used for timing | 1.5 V |
 
-A high-side PMOS and low-side NMOS switch the output node. The cross-coupled logic creates a delay between the outgoing and incoming gate drives. Timing is measured at a fixed threshold on **PMOS source-to-gate voltage** and **NMOS gate-to-source voltage**, so both traces use a positive turn-on convention.
+A high-side PMOS and low-side NMOS switch the output node. The cross-coupled logic creates a delay between the outgoing and incoming gate drives. Timing is evaluated at a fixed threshold on **PMOS source-to-gate voltage** and **NMOS gate-to-source voltage**, so both traces use a positive turn-on convention.
 
-![LTspice gate-drive traces for both PWM transitions with the measured dead-time intervals shaded](gate-transition.svg)
+![LTspice gate-drive traces for both PWM transitions with the threshold-based dead-time intervals shaded](gate-transition.svg)
 
 ## Results
 
@@ -26,13 +26,13 @@ A high-side PMOS and low-side NMOS switch the output node. The cross-coupled log
 |---|---:|
 | Dead time at the selected rising PWM edge | **19.90 ns** |
 | Dead time at the selected falling PWM edge | **40.49 ns** |
-| Maximum simultaneous minimum gate drive, 20–40 µs | **7.79 mV** |
+| Peak of the lower of the two gate-drive voltages, 20–40 µs | **7.79 mV** |
 
 Different paths through the logic network produce different delays on the two edges. Checking both directions exposes that asymmetry.
 
 The third measurement is the maximum of `min(VSG_P, VGS_N)` over one PWM period. It remains below the selected 1.5 V threshold, supporting the threshold-overlap check for this nominal model. Device-current overlap, hardware propagation delay, and tolerance behavior require further characterization.
 
-The short transient focuses on switching transitions. Output regulation and steady-state converter efficiency are outside the measured scope.
+The short transient focuses on switching transitions. Output regulation and steady-state converter efficiency are outside the simulated scope.
 
 ## Reproduce
 

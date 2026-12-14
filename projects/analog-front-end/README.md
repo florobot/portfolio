@@ -44,7 +44,7 @@ From the repository root, run
 python projects/analog-front-end/probe_loading.py probe-loading-results.csv
 ```
 
-Compare the generated file with the [reference results](probe-loading-results.csv). Run [probe-loading.cir](probe-loading.cir) in LTspice for the AC cross-check. The [recorded simulation results](simulation-results.json) include the input hash and the three measured gains. [Automated reproduction](../../REPRODUCING.md)
+Compare the generated file with the [reference results](probe-loading-results.csv). Run [probe-loading.cir](probe-loading.cir) in LTspice for the AC cross-check. The [recorded simulation results](simulation-results.json) include the input hash and the three simulated AC gains. [Automated reproduction](../../REPRODUCING.md)
 
 *Codex-assisted model study. The reported values describe the selected idealized circuit and probe parameters.*
 
