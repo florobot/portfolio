@@ -32,7 +32,7 @@ A multi-agent system on Claude Code that takes a board from a product descriptio
 - The 433 MHz oscillator's loop-gain magnitude stayed at or above 1.58 across 64 tolerance corners *(Simulated)*.
 - An LTspice default that silently broke the RF simulation was found and documented *(Simulated)*.
 
-**My part:** I designed the workflow, set the acceptance criteria, made the engineering decisions at each gate, and reviewed the results. The agents ran most simulations and CAD scripts. [Read the case study →](projects/ai-hardware-agents/README.md) · [PILOT-01 review case →](projects/pilot-01/README.md)
+**My part:** I designed the workflow and its verification rules, made key design decisions such as the input range and board size, approved the fabrication-data step, and reviewed the results. The agents proposed most target values and ran most simulations and CAD scripts. [Read the case study →](projects/ai-hardware-agents/README.md) · [PILOT-01 review case →](projects/pilot-01/README.md)
 
 <br clear="right">
 

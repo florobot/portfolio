@@ -6,7 +6,7 @@ Paths refer to files in the private design repository (available on request). El
 
 | Claim | Value | Label | Source file | Notes |
 |---|---|---|---|---|
-| Design requirements and approved input range | 4.75–5.5 V input, 3.3 V ±3% output, 0–300 mA load | Planned | `requirements.md` | Accuracy requires at least 4.3 V at the regulator input. |
+| Design requirements and approved input range | 4.75–5.5 V input, 3.3 V ±3% output at 25 °C (model ran at 27 °C), 0–300 mA load | Planned | `requirements.md` | Accuracy requires at least 4.3 V at the regulator input. |
 | Rev A startup | Threshold crossing unavailable | Simulated | `sim/runs-revA/20261206T211155Z-80caac1d/check-report.md` | The run reports a blocked startup measurement. |
 | Rev B startup after bypass-capacitor change | Startup passed | Simulated | `DOSSIER.md`, `sim/runs-revB/20261206T211214Z-e57995a5/check-report.md` | Design change: bypass capacitor 10 nF → 1 nF. |
 | Rev B → C load-step dip | 100.227 → 72.920 mV worst case | Simulated | `sim/runs-revB/20261206T211214Z-e57995a5/check-report.md`, `sim/runs-revC/20261206T211254Z-0aa44e7f/check-report.md`, `DOSSIER.md` | Second output capacitor added. Both runs use the earlier input range and a 100 mV limit. |

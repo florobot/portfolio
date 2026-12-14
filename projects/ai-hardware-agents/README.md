@@ -11,7 +11,7 @@ My question was not "can an LLM draw a schematic?" but **"how do you make AI-gen
 > - the system architecture and role split;
 > - the written rules and gate contracts;
 > - the verification strategy;
-> - the requirement and trade-off decisions at each gate;
+> - key requirement and trade-off decisions (for PILOT-01: input range, board size, release of the fabrication-data step);
 > - reviewing the results.
 >
 > Nothing shown here has been built or measured on a real board yet. Every result below is labeled **calculated**, **simulated**, **ERC/DRC-checked**, or **reviewed**.
@@ -46,7 +46,7 @@ My question was not "can an LLM draw a schematic?" but **"how do you make AI-gen
 | `jlc_fab.py` | KiCad BOM/position files → JLCPCB BOM/CPL with a consistency check |
 | `bringup_eval.py` | evaluates bring-up measurements against pre-declared limits and against simulation (PASS / FAIL / UNDECIDED) |
 
-## Case 1 · PILOT-01: 5 V → 3.3 V / 300 mA regulator, G0–G7 completed for the bare PCB (assembly items open), G8 bring-up planned
+## Case 1 · PILOT-01: 5 V → 3.3 V / 300 mA regulator, G2 partly open (datasheet and MLCC checks), G7 completed for the bare PCB (assembly items open), G8 bring-up planned
 
 <img src="img/pilot-01-pcb.png" width="420" alt="PILOT-01 PCB render, 40 x 30 mm">
 
