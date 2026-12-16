@@ -12,7 +12,7 @@ From the repository root, run
 python tools/verify.py
 ```
 
-The check runs both experiment scripts in a temporary directory, compares their output with the reference CSVs, tests known analytical and noiseless cases, checks the recorded circuit-input hashes, checks that relative Markdown file links resolve, and validates the SVG image files. A failure returns a nonzero exit code.
+The check runs the experiment script in a temporary directory, compares its output with the reference CSVs, tests known analytical and noiseless cases, checks the recorded circuit-input hashes, checks that relative Markdown file links resolve, and validates the SVG image files. A failure returns a nonzero exit code.
 
 The GitHub Actions workflow runs the same command on Python 3.13 after pushes and pull requests. [Workflow](.github/workflows/verify.yml)
 
@@ -39,6 +39,6 @@ The script rebuilds the scientific plots from the reference CSVs and the analyti
 
 ## Result provenance
 
-GripperX is an architecture case study with historical team bench results. Its claims are based on the team's development records. The two circuit projects include input hashes and simulation measurements. The radar results use generated signals and a fixed random seed.
+The two circuit projects include input hashes and simulation measurements. The agent-network and PILOT-01 pages report results from a private design repository (available on request); their evidence labels state whether a value was calculated, simulated or CAD-checked. Nothing in this repository has been measured on a physical board.
 
-Codex assisted with portfolio writing, the circuit and radar study scripts, and verification. Individual project pages state the origin and scope of their results.
+Codex assisted with portfolio writing, the circuit study scripts, and verification. Individual project pages state the origin and scope of their results.

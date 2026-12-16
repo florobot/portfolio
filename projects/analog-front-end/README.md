@@ -3,6 +3,10 @@
 # Oscilloscope probe loading
 **Analog measurement · Circuit modeling · Python and LTspice**
 
+> **Goal:** quantify how a scope probe loads a high-impedance RC node.
+> **Result:** a 1× probe lowers the amplitude by **9.1 %** while the pole stays at 1.592 kHz; a 10× probe causes about 1.0 %.
+> **Evidence:** Calculated + Simulated.
+
 A scope probe becomes part of the circuit it measures. This study quantifies that loading at a high-impedance RC node and shows how an unchanged pole can coexist with a substantial amplitude error. It builds on measurement topics from a university analog electronics lab.
 
 ## Model and method

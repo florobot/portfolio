@@ -1,9 +1,0 @@
-echo_amplitude,method,trials,within_two_bins,rmse_m
-0.55,raw_peak,300,70,20.897
-0.55,matched_filter,300,177,14.823
-0.9,raw_peak,300,151,16.666
-0.9,matched_filter,300,284,4.091
-1.4,raw_peak,300,266,7.639
-1.4,matched_filter,300,300,0.110
-2.0,raw_peak,300,298,1.890
-2.0,matched_filter,300,300,0.048

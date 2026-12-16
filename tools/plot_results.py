@@ -40,35 +40,6 @@ def save(fig, path, title):
     print(path.relative_to(ROOT))
 
 
-def radar_figure():
-    source = ROOT / "projects/radar-ranging"
-    records = rows(source / "radar-results.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6), layout="constrained")
-    for name, label, color, marker in (
-        ("raw_peak", "Peak picking", GRAY, "o"),
-        ("matched_filter", "Matched filter", BLUE, "s"),
-    ):
-        subset = [row for row in records if row["method"] == name]
-        x = [float(row["echo_amplitude"]) for row in subset]
-        rate = [100 * int(row["within_two_bins"]) / int(row["trials"]) for row in subset]
-        rmse = [float(row["rmse_m"]) for row in subset]
-        axes[0].plot(x, rate, color=color, marker=marker, lw=2.2, label=label)
-        axes[1].plot(x, rmse, color=color, marker=marker, lw=2.2, label=label)
-    for ax in axes:
-        ax.set(xlabel="Echo amplitude (normalized)", xticks=[0.55, 0.9, 1.4, 2.0])
-        ax.grid(axis="y", alpha=0.9)
-        ax.axvline(0.9, ls=":", color="#b5bfcc", zorder=0)
-    axes[0].set(title="Near-target estimates", ylabel="Within ±2 samples (%)", ylim=(0, 108))
-    axes[1].set(title="Range error", ylabel="RMSE (m)", ylim=(0, 23))
-    axes[0].annotate("94.7%", (0.9, 94.67), xytext=(8, -17),
-                     textcoords="offset points", color=BLUE, weight="bold")
-    axes[0].annotate("50.3%", (0.9, 50.33), xytext=(8, -20),
-                     textcoords="offset points", color="#526078", weight="bold")
-    axes[0].legend(loc="lower right", frameon=False)
-    fig.suptitle("Known-pulse ranging in Gaussian noise", fontsize=17, weight="bold")
-    save(fig, source / "ranging-accuracy.svg", "Paired synthetic radar ranging: 300 trials per amplitude")
-
-
 def probe_figure():
     source = ROOT / "projects/analog-front-end"
     spec = importlib.util.spec_from_file_location("probe_loading", source / "probe_loading.py")
@@ -130,6 +101,5 @@ def buck_figure():
 
 
 if __name__ == "__main__":
-    radar_figure()
     probe_figure()
     buck_figure()

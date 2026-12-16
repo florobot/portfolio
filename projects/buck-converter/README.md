@@ -3,6 +3,10 @@
 # Buck-converter gate timing
 **Power electronics · Switching logic · LTspice**
 
+> **Goal:** understand how cross-coupled logic creates a break-before-make interval in a synchronous buck converter.
+> **Result:** dead time of **19.90 ns** at the rising and **40.49 ns** at the falling PWM edge.
+> **Evidence:** Simulated (LTspice, nominal models).
+
 This study examines how cross-coupled logic creates a break-before-make interval in a synchronous buck converter. It connects to a university voltage-converter lab, which uses a supplied power-stage board and introduces analog and digital regulation.
 
 ## Model and method

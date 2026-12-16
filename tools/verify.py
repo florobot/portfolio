@@ -6,7 +6,6 @@ import hashlib
 import importlib.util
 import json
 import math
-import random
 import re
 import subprocess
 import sys
@@ -46,7 +45,6 @@ def file_hash(path: Path) -> str:
 
 def verify_experiments() -> None:
     studies = (
-        ("radar-ranging", "radar.py", "radar-results.csv"),
         ("analog-front-end", "probe_loading.py", "probe-loading-results.csv"),
     )
     with tempfile.TemporaryDirectory(prefix="portfolio-") as temp:
@@ -63,12 +61,6 @@ def verify_experiments() -> None:
             )
             print(f"PASS {folder}: reference CSV reproduced")
 
-    radar = load_study("radar-ranging", "radar")
-    for delay in range(radar.CENTER, radar.RECORD_LENGTH - radar.CENTER):
-        echo = radar.simulate_echo(random.Random(0), 1.0, delay, 0.0)
-        require(radar.estimate_delays(echo) == (delay, delay),
-                f"Noiseless ranging failed at sample {delay}")
-    require(math.isclose(radar.BIN_M, 0.3747405725), "Range conversion changed")
     probe = load_study("analog-front-end", "probe_loading")
     pole = 1 / (2 * math.pi * probe.R_SOURCE * probe.C_SHUNT)
     require(probe.transfer(0, math.inf, 0) == 1, "Unloaded DC gain is not unity")
@@ -77,7 +69,7 @@ def verify_experiments() -> None:
     for frequency in (0, 10, 1_000, 100_000):
         ratio = probe.transfer(frequency, 1e6, 100e-12) / probe.transfer(frequency, math.inf, 0)
         require(abs(ratio - 10 / 11) < 1e-12, "1x probe pole-cancellation check failed")
-    print("PASS analytical RC cases and all 176 noiseless echo positions")
+    print("PASS analytical RC cases (unloaded pole, 1x probe pole cancellation)")
 
 
 def crossing(rows: list[dict[str, str]], column: str, rising: bool) -> float:

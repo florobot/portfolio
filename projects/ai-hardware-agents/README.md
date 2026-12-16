@@ -1,140 +1,57 @@
-# AI agent network for hardware design: AI-assisted PCB design and verification
+[← Portfolio](../../README.md)
 
-**October – December 2026 · personal project · Claude Code, LTspice, KiCad 10, Python**
+# AI agent network for electronics development
+**October – December 2026 · personal project · Claude Code, Codex, LTspice, KiCad 10, Python**
 
-I designed and built a multi-agent system that takes a product description and drives it through requirements, circuit design, simulation, schematic capture, PCB layout, review, and manufacturing data. It also produces a teaching document that explains the result.
+## Goal
 
-My question was not "can an LLM draw a schematic?" but **"how do you make AI-generated hardware *verifiable*?"** Most of the work therefore went into gates, evidence rules, and independent tooling that catch the agents' mistakes, and my own.
+Make electronics development and testing much easier. The network is meant to do three things at once:
 
-> **Authorship, stated plainly.** The agents (Anthropic's Claude via Claude Code) executed most of the drafting, simulation runs, and CAD scripting.
-> **My part:**
-> - the system architecture and role split;
-> - the written rules and gate contracts;
-> - the verification strategy;
-> - key requirement and trade-off decisions (for PILOT-01: input range, board size, release of the fabrication-data step);
-> - reviewing the results.
+1. **Produce electronics:** take a product description through requirements, circuit, schematic, PCB layout and fabrication data.
+2. **Check its own proposals:** simulations and independent reviews test what the AI suggests, so a plausible circuit is not accepted on trust.
+3. **Teach me:** work as a mentor that explains each design with real formulas and numbers, so that I understand this electronics and can later work without the AI.
+
+> **Authorship, stated plainly.** The agents (Anthropic's Claude via Claude Code, plus Codex for some tasks) did most of the drafting, simulation runs and CAD scripting. **My part:** the system architecture and role split, the written rules and gate contracts, the verification strategy, the key requirement and trade-off decisions (for PILOT-01: input range, board size, release of the fabrication-data step), and reviewing the results.
 >
-> Nothing shown here has been built or measured on a real board yet. Every result below is labeled **calculated**, **simulated**, **ERC/DRC-checked**, or **reviewed**.
+> Nothing shown here has been built or measured on a real board yet. Every result is labeled **calculated**, **simulated**, **CAD-checked**, or **reviewed**.
 
-## System architecture
+## How the network changed over time
 
-- **Coordinator plus nine specialist roles:**
-  - product architect, researcher, schematic designer, simulation analyst;
-  - library engineer (symbols, footprints, pin mapping from the exact part's datasheet);
-  - PCB layout designer, independent reviewer, manufacturing & cost, technical writer.
-  - At most two roles run in parallel, and each works in its own fresh context.
-- **Gated product flow G0–G8:** requirements → architecture → part selection → frozen design → simulation → schematic → layout → fabrication data → bring-up plan. Each hand-off is a written contract that lists inputs, acceptance criteria, and open items.
-- **Single source of truth:** one `design.json` per board generates the LTspice netlist, the KiCad schematic, and the PCB. Parity checks then confirm that the simulated circuit and the drawn one match.
-- **Evidence discipline:**
-  - Every claim carries its evidence type.
-  - ERC/DRC passes are never treated as proof of function.
-  - Absolute-maximum ratings are kept separate from recommended operating conditions.
-  - Unverifiable items stay `BLOCKED`/`OPEN` instead of being guessed.
-- **Learning loop:**
-  - Each role reads a playbook before it starts and appends a structured case record when it finishes.
-  - Retrospective scripts mine session logs for metrics; see the efficiency section below.
-  - This is external documentation, not model training.
+| Date | What changed | Measured or checked result | Evidence |
+|---|---|---|---|
+| Oct 2026 | Coordinator with four roles (researcher, schematic designer, simulation analyst, reviewer) for KiCad schematics | 143-part, 8-sheet hierarchical schematic: BOM matched 143/143 against a fresh KiCad export, 0 ERC errors | CAD-checked |
+| 31 Oct 2026 | Simulation role: LTspice/ngspice runner with automatic evaluation of measurements and hashed raw data | 31 software tests passed; a deliberately violated limit was reported as FAIL | Tested |
+| 1–2 Nov 2026 | PCB-layout role | 5 V module shrunk from 60 × 40 mm to 35 × 25 mm (**−63.5 % area**); native DRC clean; independent review closed | CAD-checked |
+| Nov – early Dec 2026 | RF project AUDIO-LINK-433 | Oscillator loop gain ≥ 1.58 over 64 tolerance corners; an LTspice default that silently broke the RF simulation was found | Simulated |
+| 4–6 Dec 2026 | NEXUS control deck (live view of agents and token use), engineering handbook with validity criteria for every simplification, gated product flow G0–G8 | Every hand-off is a written contract with acceptance limits fixed in advance | Process |
+| 6–7 Dec 2026 | PILOT-01 run through the gates | Load-step dip 100.2 → 72.9 mV; board enlarged after the thermal model showed T_J up to 123.9 °C | Simulated |
+| 9 Dec 2026 | Efficiency rules, nine specialist roles with playbooks and case logs | Median context per response **339–710k → 137k** tokens; tool errors **7 % → 3.7 %** | Session logs, not a controlled test |
+| **16 Dec 2026** | **NEXUS 2.0:** each task is routed to a model by expected total cost, including review, rework and follow-up risk; a step counts only after an independent check; reopening a step marks dependent steps stale. **Gemma 4** (12B, local) added as a local assistant that proposes tasks. | 13 integration tests with simulated answers, no production model calls. First Gemma pilot: 4 of 4 runs passed, **no saving shown** (Claude +26 % cost, Codex −0.6 % input) | Tested, pilot (n = 1 per cell) |
 
-### Verification tooling built in the project
-| Tool | Purpose |
-|---|---|
-| `ee_calc.py` | engineering calculator that emits **validity warnings** when a simplification's numeric criterion is violated |
-| `kicad_from_design.py` | `design.json` → KiCad schematic; parity checked against a fresh KiCad XML netlist export |
-| `thermal_board.py` + `kicad_copper_raster.py` | 2-layer finite-difference thermal model on the *real* copper geometry, calibrated against datasheet θ_JA tables |
-| `grid_router.py` | grid router; pre-routed RF nets act as obstacles, and isolated ground islands are healed |
-| `gerber_check.py` | independent Gerber/Excellon parser that cross-checks outline, drills, paste, and copper between revisions |
-| `jlc_fab.py` | KiCad BOM/position files → JLCPCB BOM/CPL with a consistency check |
-| `bringup_eval.py` | evaluates bring-up measurements against pre-declared limits and against simulation (PASS / FAIL / UNDECIDED) |
+## Headline measurements
 
-## Case 1 · PILOT-01: 5 V → 3.3 V / 300 mA regulator, G2 partly open (datasheet and MLCC checks), G7 completed for the bare PCB (assembly items open), G8 bring-up planned
-
-<img src="img/pilot-01-pcb.png" width="420" alt="PILOT-01 PCB render, 40 x 30 mm">
-
-- **Simulation:** three LTspice iterations until the Rev C run passed all checks declared for the main electrical case ([case study](../pilot-01/README.md)).
-  - Rev A failed soft-start.
-  - Rev B's simulated load-step dip exceeded the 100 mV limit by 0.227 mV.
-  - Rev C added an output capacitor and passed.
-- **Independent review:** 0 blockers, 4 major and 14 minor findings; the responses and remaining open items are documented.
-- **Thermal model:**
-  - The calibrated model showed that the original **30 × 20 mm board misses the junction-temperature limit** (T_J up to 123.9 °C; 87.2–123.9 °C across all 12 scenarios).
-  - I chose the fix, a 40 × 30 mm board, from options the system quantified.
-  - Result: T_J 83.8–96.0 °C across 12 scenarios (*simulated*).
-- **Outputs:**
-  - KiCad 10: ERC 0/0, DRC 0 violations / 0 unconnected, schematic–layout parity 0.
-  - Gerber X2 and Excellon files, checked by the independent parser.
-  - JLCPCB BOM/CPL with LCSC part numbers.
-  - A 19-quantity bring-up protocol with limits fixed *before* measurement.
-
-## Case 2 · AUDIO-LINK-433: analog audio radio link at 433.92 MHz
-
-<img src="img/audio-link-tx-pcb.png" width="420" alt="AUDIO-LINK-433 transmitter PCB"> <img src="img/audio-link-rx-pcb.png" width="420" alt="AUDIO-LINK-433 receiver PCB">
-
-- **Design:**
-  - Transmitter: pulse-width audio modulation, a SAW-stabilized Butler oscillator, and an output stage.
-  - Receiver: 3-stage discrete LNA, Schottky envelope detector, pulse regeneration, filter DAC.
-  - **Size:** 81 + 100 parts, 8 hierarchical sheets.
-  - 50 Ω coplanar waveguide traces with stitching vias.
-- **Simulated results:**
-  - End-to-end audio SINAD 35.8 dB.
-  - Receiver sensitivity ≈ −51 dBm at 0 bit errors.
-  - TX output ≈ 0 dBm.
-  - Oscillator loop gain |G| ≥ 1.58 across **64 tolerance corners**.
-- **Debugging highlight:**
-  - Transient and small-signal analyses disagreed on whether the oscillator starts.
-  - Cause: LTspice silently adds a default parallel resistance to inductors in transient runs, which destroyed the quality factor of the SAW resonator model (≈ 590 Ω extra loss).
-  - With the parasitic removed, the transient and the Middlebrook loop-gain method agreed.
-  - The finding is now a documented rule for every RF simulation.
-- **Also:** KiCad ERC 0/0, parity PASS, DRC 0 errors. The design was exported to Altium with netlist parity.
-- **Open:**
-  - SAW part number and footprint.
-  - Replacement for a last-time-buy transistor.
-  - Real inductor Q.
-  - Radio regulations.
-
-<img src="img/audio-link-tx-oscillator-ltspice.png" width="760" alt="LTspice schematic of the SAW-stabilized Butler oscillator and output stage (German annotations)">
-
-## Case 3 · USB-3V3: workflow pilot with session-log metrics
-
-<img src="img/usb-3v3-pcb.png" width="420" alt="USB-C to 3.3 V module PCB">
-
-- **Autonomous trade-off:** the network rejected the LDO it had first considered because its junction temperature would reach 108 °C > 105 °C. It switched to a buck converter (TI TPS629210) and logged 20 design decisions with rationale.
-- **Outputs:**
-  - Schematic: ERC 0/0, parity 17/17.
-  - Layout: 35 × 25 mm, DRC 0 errors.
-  - Cost table for 5/10/100 units.
-  - A 15-page design tutorial with 21 worked problems.
-- **Honest limits:**
-  - The vendor SPICE model download was blocked, so a proxy model was simulated and the stability check stays `BLOCKED`.
-  - Live prices could not be fetched.
-
-## Session-log metrics: RF project vs. USB-3V3 run
-
-I instrumented the system with scripts that parse the session logs. The table compares the large RF project (before the efficiency rules) with the USB-3V3 run (after). The projects differ greatly in size, so this is **not a controlled A/B test**.
-
-| Metric | Before | After |
+| Question | Result | Evidence |
 |---|---|---|
-| Context per response (median tokens) | 339k – 710k (daily medians) | **137k** (median over the whole run) |
-| Tool-error rate | 7 % | **3.7 %** |
-| Specialist roles actually used | few (6 calls) | **all 9** (25 starts) |
-| Incomplete simulation runs | 13 of 928 | 2 of 46 |
+| Does the independent check catch real errors? | PILOT-01 review: 0 blockers, 4 major, 14 minor findings. The thermal model showed the original 30 × 20 mm board missing its junction limit; the 40 × 30 mm board gives 83.8–96.0 °C | Simulated |
+| Do simulation and CAD agree? | PILOT-01: ERC 0/0, DRC 0 violations, schematic–layout parity 0 findings, Gerber outline confirmed by an independent parser. USB-3V3: ERC 0/0, parity 17/17, DRC 0 errors | CAD-checked |
+| Can the network find subtle simulation faults? | Transient and small-signal analyses disagreed on oscillator start-up. Cause: LTspice adds a default parallel resistance to inductors in transient runs (≈ 590 Ω extra loss on the SAW model). After removal both methods agreed | Simulated |
+| Is it getting cheaper to run? | Median context per response fell from 339–710k to 137k tokens; the USB-3V3 run used all nine roles (25 starts) | Session logs |
+| Does the local Gemma 4 save tokens? | **Not shown.** One task, four runs. The hand-off already contained the finished answer, so the test shows that the connection works, not that it saves anything | Pilot |
+| Does the mentor role work? | Output exists (a 15-page tutorial with 21 worked problems for USB-3V3). **Learning gain is not measured.** | Not measured |
 
-**Still weak:** the coordinator's context (242k) is above the 150k target, and the roles rarely batch tool calls.
+## Open points
 
-## Other uses of the same system
-- **Reverse engineering an existing 8S Li-ion battery-management board** from Altium sources (204 parts) in one day.
-  - Findings (*calculated/simulated, to be confirmed in the lab*):
-    - a P-MOSFET with swapped source and drain that holds the reset line low;
-    - a 0603 resistor dissipating 1.1 W;
-    - a temperature network that always blocks charging.
-  - Deliverables: a 15-step measurement procedure and a set of simulated fixes.
+- No board has been built or measured yet. The next step is to build PILOT-01 or USB-3V3 at JLCPCB and close the bring-up gate with real measurements.
+- The token-saving test for Gemma 4 (it only condenses context, the cloud agent answers) is prepared but not yet run. The cost weights in the router are set assumptions until enough completed tasks have been recorded.
+- The before/after metrics compare projects of different size. They are observations, not a controlled A/B test.
 
-## What I learned
-- **Verification beats generation.** The agents produce plausible circuits quickly. The value is in independent checks: netlist parity, a calibrated thermal model, and a second simulation method when two methods disagree.
-- **Simulator defaults can be silent failure modes**, as the LTspice inductor parasitic showed.
-- **Write the acceptance limits before the result exists.** Otherwise both people and models move the goalposts.
-- **Context was the dominant cost in these projects.** The USB-3V3 run used a median of 137k context tokens per response, versus 339k–710k in the RF project; project size and workflow both differed, so this is an observation, not an isolated effect.
+## Architecture in brief
 
-## Next step
-Build PILOT-01 or USB-3V3 at JLCPCB and close gate G8 with real measurements. That would give the first measured evidence for the whole flow.
+- **Coordinator plus nine specialist roles,** at most two running in parallel, each in a fresh context.
+- **Gated flow G0–G8:** requirements → architecture → part selection → frozen design → simulation → schematic → layout → fabrication data → bring-up plan.
+- **One design source** generates the LTspice netlist, the KiCad schematic and the PCB; parity checks confirm they match.
+- **Evidence discipline:** every claim carries its evidence type, ERC/DRC passes are never treated as proof of function, and unverifiable items stay `BLOCKED` or `OPEN`.
+
+[Case studies and verification tooling →](case-studies.md) · [PILOT-01 review case →](../pilot-01/README.md)
 
 *The full repository (rules, agent definitions, tools, design files) is private and available on request.*

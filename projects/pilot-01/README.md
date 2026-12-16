@@ -2,6 +2,10 @@
 
 # PILOT-01 | PCB review of a sensor supply
 
+> **Goal:** take a 3.3 V / 300 mA sensor-supply regulator from requirement to a checked PCB fabrication package, with every step independently reviewed.
+> **Result:** two failed checks changed the design: a second output capacitor (load-step dip 100.2 → 72.9 mV against a 100 mV limit) and a larger board (junction temperature up to 123.9 °C → at most 96.0 °C).
+> **Evidence:** Simulated · Calculated · CAD-checked. Not yet measured on hardware.
+
 **Bench testing is pending; nothing on this page has been measured on hardware.** The project followed a sensor-board regulator from its first circuit simulation through a checked PCB fabrication package. Two design decisions came directly from failed checks: an added output capacitor brought the simulated voltage dip within the 100 mV limit, and a larger board reduced the modeled junction temperature. Source paths refer to files in the private design repository (available on request). [Evidence table](evidence-table.md) · [AI hardware workflow](../ai-hardware-agents/README.md)
 
 ## What the supply had to deliver
